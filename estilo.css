@@ -85,7 +85,6 @@ input.invalido { border-color:var(--vermelho); box-shadow:inset 0 0 0 1px var(--
 .enq-outros .largo { grid-column:1 / -1; }
 .resultado { margin-top:8px; display:grid; grid-template-columns:1fr 1fr; gap:14px 24px; }
 .bloco { border-left:4px solid var(--azul); padding:4px 0 4px 12px; }
-.bloco.espera { grid-column:1 / -1; border-left-color:var(--linha-forte); }
 .bloco h3 { font-size:.95rem; font-weight:700; margin:0 0 2px; text-transform:none; letter-spacing:0; }
 .bloco .resp { font-size:1.15rem; margin:0 0 6px; }
 .bloco .fund { margin:0 0 2px; font-size:.88rem; color:var(--tinta-fraca); }

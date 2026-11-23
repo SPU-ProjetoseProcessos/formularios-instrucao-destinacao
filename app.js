@@ -317,8 +317,8 @@
     var lab = origem.closest('label') || origem.parentNode, p = lab.querySelector('.aviso-enq');
     if (!p) { p = el('div', { class: 'aviso-enq', 'aria-live': 'polite' }); lab.appendChild(p); }
     p.textContent = '';
-    var caso = $('enq-resultado').querySelector('.espera'), texto = '';
-    if (assinaturaEnq !== antes.ass && caso) texto = 'O enquadramento mudou: há pergunta nova a responder no alto da página.';
+    var texto = '';
+    if (assinaturaEnq !== antes.ass && enqFalta) texto = 'O enquadramento mudou: há pergunta nova a responder no alto da página.';
     else if (resumoEnq() !== antes.res && G) texto = 'Enquadramento atualizado: ' + [G.manif ? G.manif.texto : '', G.comp ? 'quem decide: ' + G.comp.texto : ''].filter(Boolean).join('; ') + '.';
     if (!texto) { p.hidden = true; return; }
     var ir = el('button', { type: 'button', class: 'bt-link', text: 'Ir para o enquadramento' });
@@ -341,13 +341,27 @@
     (linhas || []).forEach(function (l) { if (l) d.appendChild(el('p', { class: 'fund', text: l })); });
     return d;
   }
+  /* No resultado, "Manifestação prévia: CDE" e não "Manifestação prévia: Manifestação prévia da
+   * CDE" (23/11/2026). Os alertas seguem com o texto longo. */
+  var MANIFESTACAO_CURTA_FI = { cde: 'CDE', ge_desup: 'GE-DESUP', sem_manifestacao: 'Sem manifestação prévia' };
+  var enqFalta = true;
+  /* O enquadramento é a primeira página (23/11/2026): fluxo, análise e conclusão só aparecem
+   * depois dele completo. Uma vez liberados, ficam: se o enquadramento mudar depois (valor ou área
+   * digitados lá embaixo), o resultado se atualiza e a análise continua aberta. */
+  function liberarAnalise() {
+    var livre = !!E.liberado || !temGovernanca() || !F.regime;
+    ['sec-3', 'sec-4', 'sec-5'].forEach(function (id) { $(id).hidden = !livre; });
+  }
   function calcularEnquadramento() {
     var lista = campos(BASE, F.regime, respostasMotor());
     var ass = lista.map(function (c) { return c.campo + ':' + (c.valores || []).join('|') + ':' + (c.referencia || ''); }).join(';');
     if (ass !== assinaturaEnq) { assinaturaEnq = ass; montarEnquadramento(lista); }
     var caso = casoDe(lista), falta = faltaResponder(lista, caso), alvo = $('enq-resultado');
-    alvo.textContent = ''; G = null;
-    if (falta.length) { alvo.appendChild(bloco('Resultado', 'Falta responder: ' + falta.join('; ') + '.', [], 'espera')); return; }
+    alvo.textContent = ''; G = null; enqFalta = falta.length > 0;
+    // Enquanto falta resposta, nada aparece abaixo das perguntas (23/11/2026): as próprias
+    // perguntas em branco já dizem o que falta.
+    if (enqFalta) return;
+    E.liberado = true;
     var comp = resolver(BASE, 'competencia', F.regime, caso), manif = resolver(BASE, 'manifestacao', F.regime, caso);
     var aut = comp.vence.length === 1 ? comp.vence[0].resultado : null;
     G = { manif: null, comp: null };
@@ -355,8 +369,8 @@
       var r = manif.vence[0], ap = aplicarCondicional(r, aut), texto = MANIFESTACAO[ap.resultado] || ap.resultado;
       // Sem o nível do GE-DESUP: saiu da tela da Governança em 18/11/2026, a pedido da área de
       // destinação (a base fixa o nível fora do que a Portaria MGI 771/2023 prevê em algumas regras).
-      G.manif = { codigo: ap.resultado, texto: texto, fundamento: r.fundamento, regra: r.id };
-      alvo.appendChild(bloco('Manifestação prévia', texto, ['Fundamento: ' + r.fundamento, ap.nota,
+      G.manif = { codigo: ap.resultado, texto: texto, curto: MANIFESTACAO_CURTA_FI[ap.resultado] || texto, fundamento: r.fundamento, regra: r.id };
+      alvo.appendChild(bloco('Manifestação prévia', G.manif.curto, ['Fundamento: ' + r.fundamento, ap.nota,
         ap.resultado === 'ge_desup' && r.ge_desup_gatilho ? GATILHO[r.ge_desup_gatilho] : null, 'Regra ' + r.id + ' da base.']));
     } else {
       alvo.appendChild(bloco('Manifestação prévia', manif.vence.length ? 'A base tem mais de uma regra para este caso.' : 'A base não tem regra para este caso.',
@@ -914,7 +928,7 @@
     if (G && (G.manif || G.comp)) {
       h += Pd('secao', 'Enquadramento na governança da destinação');
       h += TAB + '<tr>' + TD(Pd('celc', '<strong>Manifestação prévia</strong>'), '30%', 1) + TD(Pd('celc', '<strong>Quem decide</strong>'), '25%', 1) + TD(Pd('celc', '<strong>Fundamento</strong>'), '45%', 1) + '</tr>';
-      h += '<tr>' + TD(Pd('cel', esc(G.manif ? G.manif.texto : '—'))) + TD(Pd('cel', esc(G.comp ? G.comp.texto : '—'))) +
+      h += '<tr>' + TD(Pd('cel', esc(G.manif ? G.manif.curto : '—'))) + TD(Pd('cel', esc(G.comp ? G.comp.texto : '—'))) +
            TD(Pd('cel', esc(G.manif ? G.manif.fundamento : '')) + (G.comp ? Pd('cel', esc(G.comp.fundamento)) : '')) + '</tr></tbody></table>';
     }
     F.secoes.forEach(function (s) {
@@ -967,6 +981,7 @@
   function atualizar() {
     if (!F) return;
     if (temGovernanca()) calcularEnquadramento();
+    liberarAnalise();
     itens().forEach(function (it) { if (it.se) { var d = $('item-' + it.n); if (d) d.hidden = !visivel(it); } });
     atualizarLembretes();
     var c = conferir();
