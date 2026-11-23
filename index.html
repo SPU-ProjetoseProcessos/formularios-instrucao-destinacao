@@ -79,7 +79,6 @@
     <section class="bloco-pagina" id="sec-5" aria-labelledby="t-saida">
       <h2 id="t-saida">Conclusão</h2>
       <div id="atencao"></div>
-      <details class="sanfona" id="previa-det"><summary>Ver o documento como vai sair</summary><div class="previa" id="previa"></div></details>
       <div class="mensagem info orienta">
         <span class="icone" aria-hidden="true">i</span>
         <div>
@@ -99,11 +98,13 @@
           <button type="button" class="bt-texto" id="bt-limpar">Limpar formulário</button>
         </div>
         <div class="lado">
+          <button type="button" class="bt-secundario" id="bt-ver" aria-expanded="false" aria-controls="previa">Ver o documento como vai sair</button>
           <button type="button" class="bt-secundario" id="bt-imprimir">Imprimir ou salvar em PDF</button>
           <button type="button" class="bt-primario" id="bt-copiar">Copiar para o SEI</button>
         </div>
       </div>
       <p class="status" id="status" role="status"></p>
+      <div class="previa" id="previa" hidden></div>
     </section>
   </div>
 </main>

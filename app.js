@@ -210,7 +210,7 @@
     var erro = $('erro-carga');
     erro.hidden = !(F.regime && !gov);
     erro.textContent = erro.hidden ? '' : 'Não foi possível carregar a Governança da Destinação, então o enquadramento não aparece. Verifique a conexão com a internet e recarregue a página.';
-    assinaturaEnq = ''; G = null;
+    assinaturaEnq = ''; G = null; ordemEnq = [];
     if (gov) montarFixos();
     montarFormulario();
     mostrarFluxos();
@@ -277,8 +277,16 @@
     alvo.appendChild(fixos);
     alvo.appendChild(el('div', { id: 'enq-outros', class: 'enq-outros' }));
   }
+  /* Pergunta nova entra sempre embaixo, na sequência (Juarez, 23/11/2026): a ordem é a de
+   * chegada, não a do motor. O que já está na tela não se move; pergunta que some e volta entra
+   * de novo no fim. */
+  var ordemEnq = [];
   function montarEnquadramento(lista) {
     var alvo = $('enq-outros'); alvo.textContent = '';
+    var nomes = lista.map(function (c) { return c.campo; });
+    ordemEnq = ordemEnq.filter(function (n) { return nomes.indexOf(n) >= 0; });
+    nomes.forEach(function (n) { if (ordemEnq.indexOf(n) < 0) ordemEnq.push(n); });
+    lista = lista.slice().sort(function (a, b) { return ordemEnq.indexOf(a.campo) - ordemEnq.indexOf(b.campo); });
     lista.forEach(function (c) {
       if (c.campo === 'valor' || c.campo === 'area') return;
       if (c.campo === 'situacao') {
@@ -987,7 +995,7 @@
     var c = conferir();
     mostrarConferencia(c);
     situacaoSecoes(c);
-    if ($('previa-det').open) $('previa').innerHTML = documentoHTML();
+    if (!$('previa').hidden) $('previa').innerHTML = documentoHTML();
   }
   function iniciar() {
     carregar(); montarSelecao(); abrirFormulario();
@@ -997,7 +1005,15 @@
       $(id).addEventListener('change', aoEditar);
       $(id).addEventListener('focusout', aoSair);
     });
-    $('previa-det').addEventListener('toggle', function () { if ($('previa-det').open) $('previa').innerHTML = documentoHTML(); });
+    /* "Ver o documento como vai sair" virou botão na barra de ações (23/11/2026): o link solto
+     * entre as seções se perdia. A prévia abre logo abaixo da barra. */
+    $('bt-ver').addEventListener('click', function () {
+      var pv = $('previa'), abrir = pv.hidden;
+      pv.hidden = !abrir;
+      this.setAttribute('aria-expanded', String(abrir));
+      this.textContent = abrir ? 'Fechar a visualização' : 'Ver o documento como vai sair';
+      if (abrir) { pv.innerHTML = documentoHTML(); pv.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+    });
     $('bt-copiar').addEventListener('click', function () {
       copiar(documentoHTML()).then(function (ok) {
         $('status').textContent = ok ? 'Copiado. No SEI, clique no corpo do documento e cole com Ctrl+V.' : 'O navegador não deixou copiar. Abra "Ver o documento", selecione o conteúdo e use Ctrl+C.';

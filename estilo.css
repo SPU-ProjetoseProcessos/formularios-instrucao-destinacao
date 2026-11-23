@@ -186,7 +186,7 @@ button { font:inherit; cursor:pointer; }
 .sanfona > summary { cursor:pointer; color:var(--azul); padding:10px 0; list-style:none; }
 .sanfona > summary::before { content:"⌄ "; font-weight:700; }
 .sanfona > summary::-webkit-details-marker { display:none; }
-.previa { border:1px dashed var(--linha-forte); padding:16px; margin:0 0 12px; overflow-x:auto; font-size:.8rem; }
+.previa { border:1px dashed var(--linha-forte); padding:16px; margin:16px 0 12px; scroll-margin-top:90px; overflow-x:auto; font-size:.8rem; }
 
 
 /* ------------------------------------------------------------------ rodapé */
