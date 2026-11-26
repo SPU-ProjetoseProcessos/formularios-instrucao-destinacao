@@ -114,7 +114,8 @@ input.invalido { border-color:var(--vermelho); box-shadow:inset 0 0 0 1px var(--
 .item h4 .num { display:inline-block; min-width:3.2em; color:var(--azul); }
 .item.realce { background:var(--amarelo-claro); box-shadow:-4px 0 0 var(--amarelo); }
 .extra { display:grid; gap:10px; margin-top:12px; }
-.extra .doc-sei { max-width:16rem; }
+.extra .doc-sei { max-width:22rem; }
+.nota-area, .nota-campo { margin:6px 0 0; font-size:.92rem; color:var(--tinta); }
 .extra textarea { min-height:5.5em; }
 .limite { margin:4px 0 0; font-size:.9rem; }
 .blocos p { margin:0 0 8px; }

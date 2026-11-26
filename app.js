@@ -80,7 +80,7 @@
   var MASC = { nup: '#####.######/####-##', cpf: '###.###.###-##', cnpj: 'AA.AAA.AAA/AAAA-##', cep: '#####-###', rip: '####.#######-##', data: '##/##/####' };
   function significativo(fmt, c) {
     if (fmt === 'cnpj') return /[0-9A-Za-z]/.test(c);
-    if (fmt === 'moeda' || fmt === 'area') return /[\d,]/.test(c);
+    if (fmt === 'moeda' || fmt === 'area' || fmt === 'docsei') return /[\d,]/.test(c);
     return /\d/.test(c);
   }
   function formatarNumero(raw, final) {
@@ -93,7 +93,12 @@
     return dec === null ? inteiro : inteiro + ',' + dec;
   }
   function formatar(fmt, raw, final) {
-    if (fmt === 'docsei') return String(raw || '').replace(/\D/g, '');
+    /* Vários documentos no mesmo campo (CGDIN, 26/11/2026): a comprovação de posse, por exemplo,
+     * é um conjunto probatório. Números separados por vírgula; ao sair, "123, 456". */
+    if (fmt === 'docsei') {
+      if (final) return (String(raw || '').match(/\d+/g) || []).join(', ');
+      return String(raw || '').replace(/;/g, ',').replace(/[^\d, ]/g, '').replace(/ {2,}/g, ' ').replace(/^[ ,]+/, '');
+    }
     if (fmt === 'moeda' || fmt === 'area') return formatarNumero(raw, final);
     var m = MASC[fmt]; if (!m) return raw;
     var cs = [].filter.call(String(raw || ''), function (c) { return significativo(fmt, c); }).map(function (c) { return c.toUpperCase(); });
@@ -210,7 +215,7 @@
     var erro = $('erro-carga');
     erro.hidden = !(F.regime && !gov);
     erro.textContent = erro.hidden ? '' : 'Não foi possível carregar a Governança da Destinação, então o enquadramento não aparece. Verifique a conexão com a internet e recarregue a página.';
-    assinaturaEnq = ''; G = null; ordemEnq = [];
+    assinaturaEnq = ''; G = null; ordemEnq = []; refArea = null;
     if (gov) montarFixos();
     montarFormulario();
     mostrarFluxos();
@@ -228,12 +233,19 @@
   /* Condição do enquadramento que o próprio formulário já responde (ex.: na Entrega para
    * Aquicultura, a finalidade da entrega é sempre "outra"). Não se pergunta; mostra-se. */
   function conds() { return Object.assign({}, E.cond, (F && F.condicoes_fixas) || {}); }
-  function respostasMotor() { var r = conds(); var a = numero(E.txt.area); if (a !== null) r.__area__ = a; return r; }
+  /* A área que a Governança mede depende da resposta (CGDIN, 26/11/2026): no aforamento
+   * gratuito, primeira unidade autônoma = área total do terreno; não é unidade = área do imóvel.
+   * Área do imóvel ou da União fica ligada ao item do formulário (chave "area"); qualquer outra
+   * referência (terreno total, fração ideal) tem campo próprio no alto, com o rótulo da
+   * Governança, e não se mistura com a área da União do formulário. */
+  var refArea = null;
+  function chaveArea() { return refArea && refArea !== 'imovel' && refArea !== 'uniao' ? 'area_' + refArea : 'area'; }
+  function respostasMotor() { var r = conds(); var a = numero(E.txt[chaveArea()]); if (a !== null) r.__area__ = a; return r; }
   function casoDe(lista) {
     var nomes = lista.map(function (c) { return c.campo; }), ca = lista.filter(function (c) { return c.campo === 'area'; })[0], cond = {};
     var cc = conds();
     lista.forEach(function (c) { if (c.tipo === 'condicao' && cc[c.campo] !== undefined) cond[c.campo] = cc[c.campo]; });
-    return { valor: nomes.indexOf('valor') !== -1 ? numero(E.txt.valor) : null, area: ca ? numero(E.txt.area) : null,
+    return { valor: nomes.indexOf('valor') !== -1 ? numero(E.txt.valor) : null, area: ca ? numero(E.txt[chaveArea()]) : null,
              situacao: nomes.indexOf('situacao') !== -1 ? E.situacao : null, referencia: ca ? ca.referencia : 'imovel',
              condicoes: cond, coringas_admitidos: materia().coringas_admitidos || [] };
   }
@@ -294,8 +306,12 @@
           function (v) { E.situacao = v; salvar(); atualizar(); }, 'largo'));
       } else if (c.tipo === 'condicao') {
         var rot = {}; c.teste.valores.forEach(function (v) { rot[v.valor] = v.rotulo; });
-        alvo.appendChild(radios('enq-' + c.campo, c.pergunta || c.rotulo, c.valores.map(function (v) { return [v, rot[v] || v]; }), E.cond[c.campo],
-          function (v) { E.cond[c.campo] = v; salvar(); atualizar(); }, 'largo'));
+        var fsc = radios('enq-' + c.campo, c.pergunta || c.rotulo, c.valores.map(function (v) { return [v, rot[v] || v]; }), E.cond[c.campo],
+          function (v) { E.cond[c.campo] = v; salvar(); atualizar(); }, 'largo');
+        // Nota da Governança sob a pergunta (campo "nota" do teste, desde 26/11/2026): diz o que
+        // cada resposta muda, como na pergunta da unidade autônoma do aforamento gratuito.
+        if (c.teste.nota) fsc.appendChild(el('p', { class: 'nota-campo', text: c.teste.nota }));
+        alvo.appendChild(fsc);
       }
     });
     // A condição que o formulário já responde não é perguntada (o motor nem a pede): mostra-se.
@@ -360,8 +376,44 @@
     var livre = !!E.liberado || !temGovernanca() || !F.regime;
     ['sec-3', 'sec-4', 'sec-5'].forEach(function (id) { $(id).hidden = !livre; });
   }
+  /* Pergunta já respondida não some (CGDIN, 26/11/2026): com "Não é unidade autônoma" o motor
+   * deixava de pedir a pergunta e não havia como trocar a resposta. Mesma regra da
+   * listaExibida() da Governança: condição respondida continua na tela enquanto tiver resposta
+   * possível. Não muda o resultado: condição que nenhuma regra usa não pesa. */
+  function comRespondidas(lista) {
+    var nomes = lista.map(function (c) { return c.campo; }), m = materia(), resp = respostasMotor();
+    var proprias = regrasDa(BASE, F.regime, m.coringas_admitidos || []).filter(function (r) { return r.materia === F.regime; });
+    var dims = proprias.map(function (r) { return r.dimensao; }).filter(function (d, i, a) { return a.indexOf(d) === i; }).sort();
+    (m.testes || []).forEach(function (t) {
+      if (nomes.indexOf(t) >= 0 || E.cond[t] === undefined || (F.condicoes_fixas || {})[t] !== undefined) return;
+      var te = BASE.testes.filter(function (x) { return x.teste === t; })[0];
+      if (!te || (te.exibir_quando && !gatilhoAtende(te.exibir_quando, resp))) return;
+      var vals = valoresOferecidos(proprias, te, dims);
+      if (vals.length) lista.push(campoCondicao(te, vals));
+    });
+    return lista;
+  }
+  function ajustarCampoArea(ref) {
+    if (ref === refArea) return false;
+    refArea = ref;
+    var inp = $('enq-area'); if (!inp) return true;
+    var k = chaveArea();
+    inp.setAttribute('data-motor', k);
+    inp.value = E.txt[k] ? formatar('area', E.txt[k], true) : '';
+    var rot = inp.closest('label').querySelector('.rot');
+    rot.textContent = k === 'area' ? rotuloMotor('area', 'uniao') : (REFERENCIA[ref] || 'Área') + ' (m²)';
+    var nota = inp.closest('label').querySelector('.nota-area');
+    if (k !== 'area') {
+      if (!nota) { nota = el('p', { class: 'nota-area' }); inp.closest('label').appendChild(nota); }
+      nota.textContent = 'Pela resposta dada, a Governança mede esta área, e não a da União informada no formulário.';
+    } else if (nota) nota.remove();
+    return true;
+  }
   function calcularEnquadramento() {
     var lista = campos(BASE, F.regime, respostasMotor());
+    var ca = lista.filter(function (c) { return c.campo === 'area'; })[0];
+    if (ajustarCampoArea(ca ? ca.referencia : null)) lista = campos(BASE, F.regime, respostasMotor());
+    lista = comRespondidas(lista);
     var ass = lista.map(function (c) { return c.campo + ':' + (c.valores || []).join('|') + ':' + (c.referencia || ''); }).join(';');
     if (ass !== assinaturaEnq) { assinaturaEnq = ass; montarEnquadramento(lista); }
     var caso = casoDe(lista), falta = faltaResponder(lista, caso), alvo = $('enq-resultado');
@@ -379,7 +431,7 @@
       // destinação (a base fixa o nível fora do que a Portaria MGI 771/2023 prevê em algumas regras).
       G.manif = { codigo: ap.resultado, texto: texto, curto: MANIFESTACAO_CURTA_FI[ap.resultado] || texto, fundamento: r.fundamento, regra: r.id };
       alvo.appendChild(bloco('Manifestação prévia', G.manif.curto, ['Fundamento: ' + r.fundamento, ap.nota,
-        ap.resultado === 'ge_desup' && r.ge_desup_gatilho ? GATILHO[r.ge_desup_gatilho] : null, 'Regra ' + r.id + ' da base.']));
+        ap.resultado === 'ge_desup' && r.ge_desup_gatilho ? GATILHO[r.ge_desup_gatilho] : null]));
     } else {
       alvo.appendChild(bloco('Manifestação prévia', manif.vence.length ? 'A base tem mais de uma regra para este caso.' : 'A base não tem regra para este caso.',
         ['Consulte a Governança da Destinação e a área de destinação antes de prosseguir.']));
@@ -387,7 +439,7 @@
     if (comp.vence.length === 1) {
       var c = comp.vence[0];
       G.comp = { codigo: c.resultado, texto: COMPETENCIA[c.resultado] || c.resultado, fundamento: c.fundamento, regra: c.id };
-      alvo.appendChild(bloco('Quem decide', G.comp.texto, ['Fundamento: ' + c.fundamento, 'Regra ' + c.id + ' da base.']));
+      alvo.appendChild(bloco('Quem decide', G.comp.texto, ['Fundamento: ' + c.fundamento]));
     } else {
       alvo.appendChild(bloco('Quem decide', comp.vence.length ? 'A base tem mais de uma regra para este caso.' : 'A base não tem regra para este caso.', []));
     }
@@ -433,7 +485,12 @@
     if (!se) return true;
     if (se.todos) return se.todos.every(vale);
     if (se.algum) return se.algum.some(vale);
-    if (se.item) { var o = (E.r[se.item] || {}).op; return typeof o === 'number' && se.op.indexOf(o) >= 0; }
+    if (se.item) {
+      var ri = E.r[se.item] || {}, o = ri.op;
+      // Item de marcar várias (ex.: 2.6 do Aforamento): vale se alguma das opções está marcada.
+      if (ri.ops) return ri.ops.some(function (x) { return se.op.indexOf(x) >= 0; });
+      return typeof o === 'number' && se.op.indexOf(o) >= 0;
+    }
     if (se.cond) return se.em.indexOf(conds()[se.cond]) >= 0;
     if (se.motor) { var v = numero(E.txt[se.motor]); return v !== null && v >= se.min; }
     if (se.manif) return !!(G && G.manif && se.manif.indexOf(G.manif.codigo) >= 0);
@@ -497,6 +554,7 @@
     if (fmt === 'data') a.placeholder = 'dd/mm/aaaa';
     if (fmt === 'moeda') a.placeholder = '0,00';
     if (fmt === 'area') a.placeholder = '0,00';
+    if (fmt === 'docsei') { a.placeholder = 'Um ou mais, separados por vírgula'; a.inputmode = 'text'; }
     if (def.certidao) a['data-certidao'] = '1';
     var inp = def.longo ? el('textarea', a) : el('input', Object.assign({ type: 'text' }, a));
     inp.value = valor || '';
@@ -884,7 +942,11 @@
     return '<td' + (larg ? ' width="' + larg + '"' : '') + ' style="border:1px solid #000;padding:4px;vertical-align:top;' + (cab ? 'background-color:#d9d9d9;' : '') + '">' + html + '</td>';
   }
   var TAB = '<table border="1" cellspacing="0" cellpadding="4" style="border-collapse:collapse;width:100%;margin-left:auto;margin-right:auto;"><tbody>';
-  function docRef(v) { return cheio(v) ? ' (Doc. SEI nº ' + esc(String(v).trim()) + ')' : ''; }
+  function docRef(v) {
+    if (!cheio(v)) return '';
+    var ns = String(v).match(/\d+/g) || [String(v).trim()];
+    return ' (' + (ns.length > 1 ? 'Docs.' : 'Doc.') + ' SEI nº ' + esc(ns.join(', ')) + ')';
+  }
   function valorCampo(c, v) {
     if (!cheio(v)) return '';
     if (c.fmt === 'docsei') return (c.doc ? esc(c.doc) : 'Documento') + docRef(v);

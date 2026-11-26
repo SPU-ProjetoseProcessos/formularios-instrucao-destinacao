@@ -939,6 +939,12 @@ window.FORMULARIOS['aforamento-gratuito'] = {
      "num": "2.6",
      "titulo": "Quando em condomínio: documentos do aforamento primitivo de unidade autônoma",
      "tipo": "campos",
+     "se": {
+      "item": "2.6",
+      "op": [
+       0
+      ]
+     },
      "campos": [
       {
        "k": "despacho",
@@ -1578,7 +1584,7 @@ window.FORMULARIOS['aforamento-gratuito'] = {
          ]
         },
         {
-         "k": "cmd_res",
+         "k": "cmd_disp",
          "r": "Consulta aos Comandos do Exército, Marinha e Aeronáutica",
          "fmt": "radio",
          "valores": [
@@ -1586,6 +1592,23 @@ window.FORMULARIOS['aforamento-gratuito'] = {
            "dispensada",
            "Consulta dispensada (área urbana consolidada e fora da faixa de segurança — §7º do art. 100 do DL 9.760/1946 e art. 49 da IN SPU 03/2016)"
           ],
+          [
+           "realizada",
+           "Consultas realizadas (informe cada Comando abaixo)"
+          ]
+         ]
+        },
+        {
+         "k": "cmd_disp_sei",
+         "r": "Doc. SEI nº da dispensa",
+         "fmt": "docsei",
+         "doc": "Dispensa da consulta aos Comandos"
+        },
+        {
+         "k": "exe_res",
+         "r": "Comando do Exército",
+         "fmt": "radio",
+         "valores": [
           [
            "sem_obice",
            "NÃO existe óbice"
@@ -1596,19 +1619,77 @@ window.FORMULARIOS['aforamento-gratuito'] = {
           ]
          ],
          "alertas": {
-          "com_obice": "Consulta com óbice: consulta aos comandos do exército, marinha e aeronáutica."
+          "com_obice": "Consulta com óbice: Comando do Exército."
          }
         },
         {
-         "k": "cmd_data",
-         "r": "Data da consulta",
+         "k": "exe_data",
+         "r": "Data da consulta ao Comando do Exército",
          "fmt": "data"
         },
         {
-         "k": "cmd_sei",
-         "r": "Doc. SEI nº",
+         "k": "exe_sei",
+         "r": "Doc. SEI nº da consulta ao Comando do Exército",
          "fmt": "docsei",
-         "doc": "Consulta aos Comandos do Exército, Marinha e Aeronáutica"
+         "doc": "Consulta ao Comando do Exército"
+        },
+        {
+         "k": "mar_res",
+         "r": "Comando da Marinha",
+         "fmt": "radio",
+         "valores": [
+          [
+           "sem_obice",
+           "NÃO existe óbice"
+          ],
+          [
+           "com_obice",
+           "EXISTE óbice"
+          ]
+         ],
+         "alertas": {
+          "com_obice": "Consulta com óbice: Comando da Marinha."
+         }
+        },
+        {
+         "k": "mar_data",
+         "r": "Data da consulta ao Comando da Marinha",
+         "fmt": "data"
+        },
+        {
+         "k": "mar_sei",
+         "r": "Doc. SEI nº da consulta ao Comando da Marinha",
+         "fmt": "docsei",
+         "doc": "Consulta ao Comando da Marinha"
+        },
+        {
+         "k": "aer_res",
+         "r": "Comando da Aeronáutica",
+         "fmt": "radio",
+         "valores": [
+          [
+           "sem_obice",
+           "NÃO existe óbice"
+          ],
+          [
+           "com_obice",
+           "EXISTE óbice"
+          ]
+         ],
+         "alertas": {
+          "com_obice": "Consulta com óbice: Comando da Aeronáutica."
+         }
+        },
+        {
+         "k": "aer_data",
+         "r": "Data da consulta ao Comando da Aeronáutica",
+         "fmt": "data"
+        },
+        {
+         "k": "aer_sei",
+         "r": "Doc. SEI nº da consulta ao Comando da Aeronáutica",
+         "fmt": "docsei",
+         "doc": "Consulta ao Comando da Aeronáutica"
         },
         {
          "k": "cdn_res",
@@ -1705,7 +1786,7 @@ window.FORMULARIOS['aforamento-gratuito'] = {
        "t": "SIM, imóvel localizado na faixa de 100 (cem) metros",
        "campos": [
         {
-         "k": "cmd_res",
+         "k": "cmd_disp",
          "r": "Consulta aos Comandos do Exército, Marinha e Aeronáutica",
          "fmt": "radio",
          "valores": [
@@ -1713,6 +1794,23 @@ window.FORMULARIOS['aforamento-gratuito'] = {
            "dispensada",
            "Consulta dispensada (área urbana consolidada e fora da faixa de segurança — §7º do art. 100 do DL 9.760/1946 e art. 49 da IN SPU 03/2016)"
           ],
+          [
+           "realizada",
+           "Consultas realizadas (informe cada Comando abaixo)"
+          ]
+         ]
+        },
+        {
+         "k": "cmd_disp_sei",
+         "r": "Doc. SEI nº da dispensa",
+         "fmt": "docsei",
+         "doc": "Dispensa da consulta aos Comandos"
+        },
+        {
+         "k": "exe_res",
+         "r": "Comando do Exército",
+         "fmt": "radio",
+         "valores": [
           [
            "sem_obice",
            "NÃO existe óbice"
@@ -1723,19 +1821,77 @@ window.FORMULARIOS['aforamento-gratuito'] = {
           ]
          ],
          "alertas": {
-          "com_obice": "Consulta com óbice: consulta aos comandos do exército, marinha e aeronáutica."
+          "com_obice": "Consulta com óbice: Comando do Exército."
          }
         },
         {
-         "k": "cmd_data",
-         "r": "Data da consulta",
+         "k": "exe_data",
+         "r": "Data da consulta ao Comando do Exército",
          "fmt": "data"
         },
         {
-         "k": "cmd_sei",
-         "r": "Doc. SEI nº",
+         "k": "exe_sei",
+         "r": "Doc. SEI nº da consulta ao Comando do Exército",
          "fmt": "docsei",
-         "doc": "Consulta aos Comandos do Exército, Marinha e Aeronáutica"
+         "doc": "Consulta ao Comando do Exército"
+        },
+        {
+         "k": "mar_res",
+         "r": "Comando da Marinha",
+         "fmt": "radio",
+         "valores": [
+          [
+           "sem_obice",
+           "NÃO existe óbice"
+          ],
+          [
+           "com_obice",
+           "EXISTE óbice"
+          ]
+         ],
+         "alertas": {
+          "com_obice": "Consulta com óbice: Comando da Marinha."
+         }
+        },
+        {
+         "k": "mar_data",
+         "r": "Data da consulta ao Comando da Marinha",
+         "fmt": "data"
+        },
+        {
+         "k": "mar_sei",
+         "r": "Doc. SEI nº da consulta ao Comando da Marinha",
+         "fmt": "docsei",
+         "doc": "Consulta ao Comando da Marinha"
+        },
+        {
+         "k": "aer_res",
+         "r": "Comando da Aeronáutica",
+         "fmt": "radio",
+         "valores": [
+          [
+           "sem_obice",
+           "NÃO existe óbice"
+          ],
+          [
+           "com_obice",
+           "EXISTE óbice"
+          ]
+         ],
+         "alertas": {
+          "com_obice": "Consulta com óbice: Comando da Aeronáutica."
+         }
+        },
+        {
+         "k": "aer_data",
+         "r": "Data da consulta ao Comando da Aeronáutica",
+         "fmt": "data"
+        },
+        {
+         "k": "aer_sei",
+         "r": "Doc. SEI nº da consulta ao Comando da Aeronáutica",
+         "fmt": "docsei",
+         "doc": "Consulta ao Comando da Aeronáutica"
         }
        ]
       },
@@ -1765,7 +1921,7 @@ window.FORMULARIOS['aforamento-gratuito'] = {
        "t": "SIM, imóvel localizado dentro de uma circunferência de 1.320 (mil trezentos e vinte) metros",
        "campos": [
         {
-         "k": "cmd_res",
+         "k": "cmd_disp",
          "r": "Consulta aos Comandos do Exército, Marinha e Aeronáutica",
          "fmt": "radio",
          "valores": [
@@ -1773,6 +1929,23 @@ window.FORMULARIOS['aforamento-gratuito'] = {
            "dispensada",
            "Consulta dispensada (área urbana consolidada e fora da faixa de segurança — §7º do art. 100 do DL 9.760/1946 e art. 49 da IN SPU 03/2016)"
           ],
+          [
+           "realizada",
+           "Consultas realizadas (informe cada Comando abaixo)"
+          ]
+         ]
+        },
+        {
+         "k": "cmd_disp_sei",
+         "r": "Doc. SEI nº da dispensa",
+         "fmt": "docsei",
+         "doc": "Dispensa da consulta aos Comandos"
+        },
+        {
+         "k": "exe_res",
+         "r": "Comando do Exército",
+         "fmt": "radio",
+         "valores": [
           [
            "sem_obice",
            "NÃO existe óbice"
@@ -1783,19 +1956,77 @@ window.FORMULARIOS['aforamento-gratuito'] = {
           ]
          ],
          "alertas": {
-          "com_obice": "Consulta com óbice: consulta aos comandos do exército, marinha e aeronáutica."
+          "com_obice": "Consulta com óbice: Comando do Exército."
          }
         },
         {
-         "k": "cmd_data",
-         "r": "Data da consulta",
+         "k": "exe_data",
+         "r": "Data da consulta ao Comando do Exército",
          "fmt": "data"
         },
         {
-         "k": "cmd_sei",
-         "r": "Doc. SEI nº",
+         "k": "exe_sei",
+         "r": "Doc. SEI nº da consulta ao Comando do Exército",
          "fmt": "docsei",
-         "doc": "Consulta aos Comandos do Exército, Marinha e Aeronáutica"
+         "doc": "Consulta ao Comando do Exército"
+        },
+        {
+         "k": "mar_res",
+         "r": "Comando da Marinha",
+         "fmt": "radio",
+         "valores": [
+          [
+           "sem_obice",
+           "NÃO existe óbice"
+          ],
+          [
+           "com_obice",
+           "EXISTE óbice"
+          ]
+         ],
+         "alertas": {
+          "com_obice": "Consulta com óbice: Comando da Marinha."
+         }
+        },
+        {
+         "k": "mar_data",
+         "r": "Data da consulta ao Comando da Marinha",
+         "fmt": "data"
+        },
+        {
+         "k": "mar_sei",
+         "r": "Doc. SEI nº da consulta ao Comando da Marinha",
+         "fmt": "docsei",
+         "doc": "Consulta ao Comando da Marinha"
+        },
+        {
+         "k": "aer_res",
+         "r": "Comando da Aeronáutica",
+         "fmt": "radio",
+         "valores": [
+          [
+           "sem_obice",
+           "NÃO existe óbice"
+          ],
+          [
+           "com_obice",
+           "EXISTE óbice"
+          ]
+         ],
+         "alertas": {
+          "com_obice": "Consulta com óbice: Comando da Aeronáutica."
+         }
+        },
+        {
+         "k": "aer_data",
+         "r": "Data da consulta ao Comando da Aeronáutica",
+         "fmt": "data"
+        },
+        {
+         "k": "aer_sei",
+         "r": "Doc. SEI nº da consulta ao Comando da Aeronáutica",
+         "fmt": "docsei",
+         "doc": "Consulta ao Comando da Aeronáutica"
         }
        ]
       },
@@ -2222,20 +2453,35 @@ window.FORMULARIOS['aforamento-gratuito'] = {
     },
     {
      "n": "4.2",
-     "titulo": "Dispensa de remessa dos autos para análise individualizada pelo órgão consultivo da AGU",
-     "tipo": "campos",
-     "campos": [
+     "titulo": "Remessa dos autos para análise individualizada pelo órgão consultivo da AGU",
+     "tipo": "uma",
+     "opcoes": [
       {
-       "k": "declaracao",
-       "r": "Doc. SEI nº da declaração da SPU/UF de enquadramento no Parecer Referencial 00003/2024",
-       "fmt": "docsei",
-       "doc": "Declaração da SPU/UF"
+       "t": "Dispensada a remessa: caso enquadrado no Parecer Referencial nº 00003/2024/NUCJUR-SUM/E-CJU/PATRIMÔNIO/CGU/AGU",
+       "campos": [
+        {
+         "k": "declaracao",
+         "r": "Doc. SEI nº da declaração da SPU/UF de enquadramento no Parecer Referencial 00003/2024",
+         "fmt": "docsei",
+         "doc": "Declaração da SPU/UF"
+        },
+        {
+         "k": "parecer",
+         "r": "Doc. SEI nº do Parecer Referencial 00003/2024/NUCJUR-SUM/E-CJU/PATRIMÔNIO/CGU/AGU",
+         "fmt": "docsei",
+         "doc": "Parecer Referencial 00003/2024"
+        }
+       ]
       },
       {
-       "k": "parecer",
-       "r": "Doc. SEI nº do Parecer Referencial 00003/2024/NUCJUR-SUM/E-CJU/PATRIMÔNIO/CGU/AGU",
-       "fmt": "docsei",
-       "doc": "Parecer Referencial 00003/2024"
+       "t": "Necessária a remessa dos autos à AGU para análise individualizada",
+       "campos": [
+        {
+         "k": "motivo",
+         "r": "Motivo",
+         "longo": true
+        }
+       ]
       }
      ],
      "lembrete": [

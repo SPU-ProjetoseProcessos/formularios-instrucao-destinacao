@@ -111,10 +111,6 @@ window.FORMULARIOS['inscricao-de-ocupacao'] = {
    "url": "https://www.car.gov.br/#/consultar"
   },
   {
-   "texto": "exemplo de Relatório",
-   "url": "https://colaboragov-my.sharepoint.com/:b:/g/personal/juliane_figueredo_gestao_gov_br/IQBgsVEIGUbsTK77ytTgbF9AAaw3egEUFo5WOy6xHc-tCF8?e=LplMYd"
-  },
-  {
    "texto": "IN SPU/SEDDM/ME 28/2022",
    "url": "https://memoria-spu.gestao.gov.br/legislacao-e-normativos/instrucao-normativa-no-28-de-26-de-abril-de-2022/"
   },
@@ -189,10 +185,6 @@ window.FORMULARIOS['inscricao-de-ocupacao'] = {
   {
    "texto": "Listagem de Municípios em Faixa de Fronteira 2021",
    "url": "https://geoftp.ibge.gov.br/organizacao_do_territorio/estrutura_territorial/municipios_da_faixa_de_fronteira/2021/Mun_Faixa_de_Fronteira_Cidades_Gemeas_2021.xlsx"
-  },
-  {
-   "texto": "PARECER nº 00077/2023/NUCJUR/E-CJU/PATRIMÔNIO/CGU/AGU",
-   "url": "https://mtegovbr-my.sharepoint.com/:b:/g/personal/felipe_xavier_economia_gov_br1/ETrt1doIcytCh4BaEbeZb-EBGkxhtNqi5x2OfOziom17qQ?e=rnd3kM"
   },
   {
    "texto": "Lei 10.257/2001",
@@ -1026,6 +1018,12 @@ window.FORMULARIOS['inscricao-de-ocupacao'] = {
          "r": "b) Doc. SEI nº do cálculo do efetivo aproveitamento",
          "fmt": "docsei",
          "doc": "Cálculo do efetivo aproveitamento"
+        },
+        {
+         "k": "declaracao",
+         "r": "c) Doc. SEI nº da declaração de técnico (parágrafo único), se for o caso",
+         "fmt": "docsei",
+         "doc": "Declaração de técnico (parágrafo único)"
         }
        ],
        "lembrete": [
@@ -1114,7 +1112,7 @@ window.FORMULARIOS['inscricao-de-ocupacao'] = {
        ]
       },
       {
-       "t": "Inciso I do art. 8º da IN 04/2018 (rural) - quando 1. No caso de aplicação do inciso I art. 7º da IN 04/2018 a) Comprovação do exercício de posse em nome do requerente (SEI nº) b) Cálculo do Efetivo Aproveitamento: ATPO = AE + 2 x APAE · AE = Área edificada, · APAE = Área de Projeção das edificações, · ATPO = Área total passível de Ocupação, · AU = Área da União · Conclusão se ATPO > que AU efetivo aproveitamento comprovado por benfeitorias. Conclusão se ATPO < que AU efetivo aproveitamento não comprovado, verificar o Parágrafo único do art. 7º ou outro enquadramento. No caso do Parágrafo único, declaração de técnico atestando que o imóvel encontra-se em áreas de acesso necessárias e indispensáveis ao terreno que se encontre totalmente encravado, bem como as áreas remanescentes que não puderem constituir unidades autônomas, incorporando-se à inscrição principal. Para a comprovação de posse, deverá ser apresentado conjunto de documentos que denotem a posse do requerente, dentre eles o contrato de compra e venda, promessa de compra e venda, tanto público como particular, \"habite-se\", alvarás ou declarações de órgãos públicos, IPTU, ITR, relatórios de assistência agrícola, histórico de pagamento de faturas de água e energia, além de laudos técnicos elaborados por profissionais do CREA ou CAU, sem prejuízo de outros meios de prova legalmente admitidos. 2. No caso de aplicação do inciso II art. 7º da IN 04/2018 O processo deverá conter o documento que comprove a propriedade do imóvel lindeiro e o documento da Prefeitura local ou despacho do Coordenador de Caracterização da SPU/UF, fundamentado em dados do plano diretor municipal, atestando que o imóvel não pode constituir unidade autônoma. 3. No caso de aplicação do inciso III art. 7º da IN 04/2018 Para o enquadramento neste dispositivo, o processo deve conter o título de propriedade devidamente registrado, em nome do requerente ou do antecessor de quem o imóvel foi adquirido, sendo indispensável a comprovação da cadeia dominial por meio de escritura pública ou outro instrumento de fé pública, como formal de partilha ou carta de adjudicação, que ateste a aquisição do bem sob a legítima suposição de tratar-se de propriedade particular. 4. No caso de aplicação do inciso IV art. 7º da IN 04/2018 O processo deverá conter certidão cartorial ou outros documentos dotados de fé pública que comprovem a existência de título aquisitivo em nome do atual ocupante, outorgado pelo Estado ou Município, devidamente transcrito ou registrado no Cartório de Registro de Imóveis competente. houver exploração, de culturas permanentes ou temporárias, que deverá atingir no mínimo 80% (oitenta por cento) da área total aproveitável, nos termos da Instrução Normativa nº 11, de 2003, do Instituto Nacional de Colonização e Reforma Agrária - INCRA, ou outro normativo que vier substituí-lo",
+       "t": "Inciso I do art. 8º da IN 04/2018 (rural) - quando houver exploração, de culturas permanentes ou temporárias, que deverá atingir no mínimo 80% (oitenta por cento) da área total aproveitável, nos termos da Instrução Normativa nº 11, de 2003, do Instituto Nacional de Colonização e Reforma Agrária - INCRA, ou outro normativo que vier substituí-lo",
        "lembrete": [
         {
          "sub": "6. No caso de aplicação do inciso I do art. 8º da IN 04/2018"
