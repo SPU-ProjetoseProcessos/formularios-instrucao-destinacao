@@ -795,7 +795,8 @@ window.FORMULARIOS['recurso-administrativo-cgdin'] = {
    "“ADIM”, “Glossário SPU - versão PC” e “Resoluções e-SPU” abrem Power Apps ou SharePoint, que pedem login. Devem continuar na legislação de regência?"
   ],
   "P1": [
-   "Com P1 em “Não” ou em “outra área da Diretoria de Destinação”, a análise para aí?"
+   "Com P1 em “Não”, o analista preenche só a seção 1 (dados do interessado) e a seção 2 (dados do imóvel)?",
+   "Com P1 em “Sim, com competência de análise de outra área da Diretoria de Destinação”, o processo vai para essa área sem que este formulário seja preenchido?"
   ],
   "6.4": [
    "A pergunta sobre a decisão de 1ª instância (mantida, modificada, anulada ou revogada) só vale quando não há novas diligências, como aqui?"
