@@ -2729,5 +2729,25 @@ window.FORMULARIOS['aforamento-gratuito'] = {
  "fecho": {
   "nega": "Diante do exposto, entende-se que o processo não reúne condições para deferimento do requerimento de Aforamento Gratuito, devendo os autos ser submetidos ao Superintendente do Patrimônio da União no Estado, para decisão.",
   "favoravel": ""
+ },
+ "duvidas": {
+  "geral": [
+   "A Portaria SPU/MGI nº 11.423/2025, citada nas instruções, no 5.1 e no encaminhamento, foi revogada pela Portaria SPU/MGI nº 8.810/2026. Podemos trocar a citação pela 8.810/2026?"
+  ],
+  "2.1": [
+   "Na planilha, a seção 2 aparece sem “Doc. SEI nº”. No 2.2 e no 2.3 o campo aparece ao marcar a opção. O item sem o campo é este, o 2.1 (endereço)?"
+  ],
+  "2.5": [
+   "A opção “Avaliação SIAPA” deve entrar no tipo de avaliação?"
+  ],
+  "3.3.1": [
+   "O Parecer SAJ nº 1727/2011 — SBCF está no SharePoint da CGDIN, que só abre quem tem acesso. Pode ser publicado no MemóriaSPU?"
+  ],
+  "6": [
+   "A Resolução CDE nº 9/2026 (26/05/2026) encerrou, no aforamento gratuito, a transição que levava ao GE-DESUP a área urbana de 500 a 10.000 m². O encaminhamento ao GE-DESUP por esse motivo pode sair do formulário?"
+  ],
+  "enquadramento": [
+   "Pergunta aberta: vocês indicaram que o texto a rever é o do resultado do enquadramento (“Manifestação prévia: CDE”, “GE-DESUP” ou “Sem manifestação prévia”). Qual texto propõem?"
+  ]
  }
 };

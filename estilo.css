@@ -219,3 +219,14 @@ button { font:inherit; cursor:pointer; }
 .fixo p { margin:0 0 6px; }
 .fixo p:last-child { margin-bottom:0; }
 .cond-fixa { margin:4px 0 10px; }
+
+/* Dúvida para a CGDIN, só na fase de validação. Amarelo é a cor de atenção da ferramenta (o mesmo
+   do aviso de enquadramento); o ponto de exclamação leva a cor cheia para ser achado de longe. */
+.duvida { display:flex; gap:12px; align-items:flex-start; background:var(--amarelo-claro); border-left:4px solid var(--amarelo);
+  border-radius:4px; padding:10px 14px; margin:8px 0 12px; color:var(--tinta); }
+.icone-duvida { flex:0 0 auto; width:26px; height:26px; border-radius:50%; background:var(--amarelo); color:#1f1f1f;
+  font-weight:800; display:flex; align-items:center; justify-content:center; font-size:1rem; }
+.titulo-duvida { font-weight:700; margin:0 0 4px; }
+.duvida p { margin:0 0 4px; }
+.duvida ul { margin:0; padding-left:1.2em; }
+.duvida li { margin-bottom:4px; }

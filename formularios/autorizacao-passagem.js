@@ -706,5 +706,39 @@ window.FORMULARIOS['autorizacao-passagem'] = {
   }
  ],
  "encaminhamento": [],
- "fecho": {}
+ "fecho": {},
+ "duvidas": {
+  "geral": [
+   "O formulário trata só de linhas de transmissão?",
+   "Podemos corrigir: “Terrano Marginal” (2.5), a vírgula no fim da legislação de regência, “envio dos autos a Secretaria” (à Secretaria) e as letras espaçadas de “relacionados” (2.15)?",
+   "“Assistente de Destinação de Imóveis - ADIM” e “Glossário SPU - versão PC”, na legislação de regência, abrem aplicativos Power Apps que pedem login. Devem continuar na lista?"
+  ],
+  "2.6": [
+   "A situação da demarcação só se aplica a terreno de marinha e terreno marginal, como aqui (o item só aparece com uma dessas opções no 2.5)?"
+  ],
+  "2.7": [
+   "Este item pode se chamar “Usos concomitantes sobre o bem público”, para não repetir “situação ocupacional”, que é o 2.14?"
+  ],
+  "2.9": [
+   "A opção sem rótulo no PDF (“(SEI nº)”) pode se chamar “Apresentados”, como aqui?"
+  ],
+  "2.12": [
+   "O “Art. 4, IV” do lembrete é da Portaria SPU/MGI nº 3.068/2026?"
+  ],
+  "2.14": [
+   "A opção “Em processo de regularização a terceiros na SPU/UF” está numa caixa solta no PDF. Ela pertence a este item, como aqui?"
+  ],
+  "3.1": [
+   "O título fala em “Autorização de Passagem” e a justificativa, a conclusão e o fecho em “Termo de Autorização de Uso para Linhas de Transmissão”. Pode ficar um nome só, “Autorização de Passagem”?"
+  ],
+  "4.1": [
+   "A primeira opção, sem rótulo no PDF (“Especifique:”), pode se chamar “Há informações a destacar”, como aqui?"
+  ],
+  "5.1": [
+   "Pode citar também a Lei nº 9.636/1998, art. 18, § 9º, que é o fundamento usado pela Governança da Destinação, ao lado da Portaria SPU/MGI nº 3.068/2026?"
+  ],
+  "enquadramento": [
+   "Pergunta aberta: vocês indicaram que o texto a rever é o do resultado do enquadramento (“Manifestação prévia: CDE”, “GE-DESUP” ou “Sem manifestação prévia”). Qual texto propõem?"
+  ]
+ }
 };

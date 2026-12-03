@@ -1630,5 +1630,22 @@ window.FORMULARIOS['inscricao-de-ocupacao'] = {
  "fecho": {
   "nega": "Diante do exposto, entende-se que o processo não reúne condições para deferimento do requerimento de Inscrição de Ocupação, devendo os autos ser submetidos ao Superintendente do Patrimônio da União no Estado, para decisão.",
   "favoravel": "Diante do exposto, entende-se que o processo encontra-se em condições de ser submetido à deliberação do Superintendente do Patrimônio da União no Estado ou ao Secretário do Patrimônio da União."
+ },
+ "duvidas": {
+  "geral": [
+   "A Portaria SPU/MGI nº 11.423/2025, citada na legislação de regência, nas instruções e na conclusão, foi revogada pela Portaria SPU/MGI nº 8.810/2026 (art. 6º). Podemos trocar a citação pela 8.810/2026 (art. 2º, VII)?"
+  ],
+  "1.2": [
+   "O enunciado pode ficar “Nome ou razão social do requerente”, com a orientação “Informe o nome completo ou a razão social do requerente”, como já está aqui?"
+  ],
+  "3.3.1": [
+   "Os pareceres citados neste lembrete (Parecer SAJ nº 1727/2011-SBCF, Parecer nº 0110-5.12/2011 e Nota-AP nº 109/2017) estão no SharePoint da CGDIN, que só abre quem tem acesso. Podem ser publicados no MemóriaSPU?"
+  ],
+  "3.3.3": [
+   "O Parecer nº 00077/2023/NUCJUR/E-CJU/PATRIMÔNIO/CGU/AGU, citado no lembrete, já está no MemóriaSPU? (O link antigo, para OneDrive pessoal, foi retirado.)"
+  ],
+  "enquadramento": [
+   "Pergunta aberta: vocês indicaram que o texto a rever é o do resultado do enquadramento (“Manifestação prévia: CDE”, “GE-DESUP” ou “Sem manifestação prévia”). Qual texto propõem?"
+  ]
  }
 };

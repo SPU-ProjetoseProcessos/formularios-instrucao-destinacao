@@ -44,8 +44,17 @@
     } catch (e) { /* rascunho ilegível: começa em branco */ }
   }
   function resp(n) { if (!E.r[n]) E.r[n] = {}; return E.r[n]; }
-  function temGovernanca() { return !!(F && F.regime && typeof BASE !== 'undefined' && typeof campos === 'function' && typeof resolver === 'function' && typeof MANIFESTACAO !== 'undefined'); }
-  function materia() { return BASE.materias.filter(function (m) { return m.codigo === F.regime; })[0]; }
+  /* Formulário que serve a mais de um regime (cessão onerosa e em condições especiais, 03/12/2026):
+   * a modalidade é a primeira pergunta do enquadramento e escolhe o regime da Governança. */
+  function regimeAtual() {
+    if (!F) return null;
+    if (!F.modalidades) return F.regime || null;
+    var m = F.modalidades.filter(function (x) { return x.valor === E.modalidade; })[0];
+    return m ? m.regime : null;
+  }
+  function modalidadeRotulo() { var m = (F.modalidades || []).filter(function (x) { return x.valor === E.modalidade; })[0]; return m ? m.rotulo : ''; }
+  function temGovernanca() { return !!(F && (F.regime || F.modalidades) && typeof BASE !== 'undefined' && typeof campos === 'function' && typeof resolver === 'function' && typeof MANIFESTACAO !== 'undefined'); }
+  function materia() { var rg = regimeAtual(); return BASE.materias.filter(function (m) { return m.codigo === rg; })[0]; }
   /* Os trechos que no formulário original são link (F.links) viram link aqui, em aba nova. */
   function ancoras() {
     if (!F || !F.links) return [];
@@ -213,9 +222,10 @@
     var gov = temGovernanca();
     $('cartao-enq').hidden = !gov;
     var erro = $('erro-carga');
-    erro.hidden = !(F.regime && !gov);
+    erro.hidden = !((F.regime || F.modalidades) && !gov);
     erro.textContent = erro.hidden ? '' : 'Não foi possível carregar a Governança da Destinação, então o enquadramento não aparece. Verifique a conexão com a internet e recarregue a página.';
     assinaturaEnq = ''; G = null; ordemEnq = []; refArea = null;
+    var de = $('duvidas-enq'); de.textContent = ''; if (duvidasDe('enquadramento').length) de.appendChild(duvidaEl(duvidasDe('enquadramento')));
     if (gov) montarFixos();
     montarFormulario();
     mostrarFluxos();
@@ -280,6 +290,12 @@
    * condições) só aparecem quando a base as pede. */
   function montarFixos() {
     var alvo = $('enq-campos'); alvo.textContent = '';
+    if (F.modalidades) {
+      var fm = radios('enq-modalidade', F.pergunta_modalidade || 'Modalidade', F.modalidades.map(function (m) { return [m.valor, m.rotulo]; }), E.modalidade,
+        function (v) { E.modalidade = v; salvar(); atualizar(); }, 'largo');
+      fm.classList.add('enq-modalidade');
+      alvo.appendChild(fm);
+    }
     var fixos = el('div', { class: 'enq-fixos' });
     ['valor', 'area'].forEach(function (nome) {
       var inp = el('input', { type: 'text', inputmode: 'decimal', id: 'enq-' + nome, 'data-motor': nome, 'data-fmt': nome === 'valor' ? 'moeda' : 'area', autocomplete: 'off', placeholder: '0,00' });
@@ -373,7 +389,7 @@
    * depois dele completo. Uma vez liberados, ficam: se o enquadramento mudar depois (valor ou área
    * digitados lá embaixo), o resultado se atualiza e a análise continua aberta. */
   function liberarAnalise() {
-    var livre = !!E.liberado || !temGovernanca() || !F.regime;
+    var livre = !!E.liberado || !temGovernanca();
     ['sec-3', 'sec-4', 'sec-5'].forEach(function (id) { $(id).hidden = !livre; });
   }
   /* Pergunta já respondida não some (CGDIN, 26/11/2026): com "Não é unidade autônoma" o motor
@@ -382,7 +398,7 @@
    * possível. Não muda o resultado: condição que nenhuma regra usa não pesa. */
   function comRespondidas(lista) {
     var nomes = lista.map(function (c) { return c.campo; }), m = materia(), resp = respostasMotor();
-    var proprias = regrasDa(BASE, F.regime, m.coringas_admitidos || []).filter(function (r) { return r.materia === F.regime; });
+    var rg = regimeAtual(), proprias = regrasDa(BASE, rg, m.coringas_admitidos || []).filter(function (r) { return r.materia === rg; });
     var dims = proprias.map(function (r) { return r.dimensao; }).filter(function (d, i, a) { return a.indexOf(d) === i; }).sort();
     (m.testes || []).forEach(function (t) {
       if (nomes.indexOf(t) >= 0 || E.cond[t] === undefined || (F.condicoes_fixas || {})[t] !== undefined) return;
@@ -410,11 +426,15 @@
     return true;
   }
   function calcularEnquadramento() {
-    var lista = campos(BASE, F.regime, respostasMotor());
+    if (!regimeAtual()) {
+      if (assinaturaEnq !== 'sem-regime') { assinaturaEnq = 'sem-regime'; montarEnquadramento([]); }
+      $('enq-resultado').textContent = ''; G = null; enqFalta = true; return;
+    }
+    var lista = campos(BASE, regimeAtual(), respostasMotor());
     var ca = lista.filter(function (c) { return c.campo === 'area'; })[0];
-    if (ajustarCampoArea(ca ? ca.referencia : null)) lista = campos(BASE, F.regime, respostasMotor());
+    if (ajustarCampoArea(ca ? ca.referencia : null)) lista = campos(BASE, regimeAtual(), respostasMotor());
     lista = comRespondidas(lista);
-    var ass = lista.map(function (c) { return c.campo + ':' + (c.valores || []).join('|') + ':' + (c.referencia || ''); }).join(';');
+    var ass = regimeAtual() + '#' + lista.map(function (c) { return c.campo + ':' + (c.valores || []).join('|') + ':' + (c.referencia || ''); }).join(';');
     if (ass !== assinaturaEnq) { assinaturaEnq = ass; montarEnquadramento(lista); }
     var caso = casoDe(lista), falta = faltaResponder(lista, caso), alvo = $('enq-resultado');
     alvo.textContent = ''; G = null; enqFalta = falta.length > 0;
@@ -422,7 +442,7 @@
     // perguntas em branco já dizem o que falta.
     if (enqFalta) return;
     E.liberado = true;
-    var comp = resolver(BASE, 'competencia', F.regime, caso), manif = resolver(BASE, 'manifestacao', F.regime, caso);
+    var comp = resolver(BASE, 'competencia', regimeAtual(), caso), manif = resolver(BASE, 'manifestacao', regimeAtual(), caso);
     var aut = comp.vence.length === 1 ? comp.vence[0].resultado : null;
     G = { manif: null, comp: null };
     if (manif.vence.length === 1) {
@@ -492,6 +512,7 @@
       return typeof o === 'number' && se.op.indexOf(o) >= 0;
     }
     if (se.cond) return se.em.indexOf(conds()[se.cond]) >= 0;
+    if (se.modalidade) return se.modalidade.indexOf(E.modalidade) >= 0;
     if (se.motor) { var v = numero(E.txt[se.motor]); return v !== null && v >= se.min; }
     if (se.manif) return !!(G && G.manif && se.manif.indexOf(G.manif.codigo) >= 0);
     return true;
@@ -574,12 +595,27 @@
   function docSeiEl(n, p, valor, rotulo) {
     return campoEl(n, p, { r: rotulo || 'Doc. SEI nº', fmt: 'docsei' }, valor);
   }
+  /* Dúvidas para a CGDIN (03/12/2026): enquanto os formulários estão em validação, cada ponto em
+   * aberto aparece no lugar a que se refere, com o ponto de exclamação em amarelo. Vêm de
+   * duvidas_cgdin.py, o mesmo arquivo que gera o texto de sim ou não enviado à CGDIN. Não vão para o
+   * documento do SEI. */
+  function duvidasDe(chave) { return ((F && F.duvidas) || {})[chave] || []; }
+  function duvidaEl(lista) {
+    var caixa = el('div', { class: 'duvida', role: 'note' }, [el('span', { class: 'icone-duvida', 'aria-hidden': 'true', text: '!' })]);
+    var corpo = el('div', {}, [el('p', { class: 'titulo-duvida', text: lista.length > 1 ? 'Dúvidas para a CGDIN' : 'Dúvida para a CGDIN' })]);
+    if (lista.length > 1) { var ul = el('ul'); lista.forEach(function (t) { ul.appendChild(el('li', {}, [comLinks(t)])); }); corpo.appendChild(ul); }
+    else corpo.appendChild(el('p', {}, [comLinks(lista[0])]));
+    caixa.appendChild(corpo);
+    return caixa;
+  }
   function montarItem(it) {
     var r = resp(it.n), d = el('div', { class: 'item', id: 'item-' + it.n });
     d.appendChild(el('h4', { id: 'tit-' + it.n }, [el('span', { class: 'num', text: it.conclusao ? '' : it.n }), it.titulo]));
     if (it.ajuda) d.appendChild(el('p', { class: 'ajuda' }, [comLinks(it.ajuda)]));
+    if (duvidasDe(it.n).length) d.appendChild(duvidaEl(duvidasDe(it.n)));
     if (it.governanca) d.appendChild(el('p', { class: 'vinculo', id: 'dica-governanca' }));
 
+    if (it.modalidade) d.appendChild(el('p', { class: 'fixo', id: 'modalidade-' + it.n }));
     if (it.tipo === 'fixo') d.appendChild(el('div', { class: 'fixo' }, it.texto.map(function (t) { return el('p', {}, [comLinks(t)]); })));
     else if (it.tipo === 'texto') d.appendChild(campoEl(it.n, 't', { r: '', fmt: it.fmt }, r.t, { 'aria-labelledby': 'tit-' + it.n }));
     else if (it.tipo === 'longo') d.appendChild(campoEl(it.n, 't', { r: '', longo: true }, r.t, { 'aria-labelledby': 'tit-' + it.n }));
@@ -616,7 +652,13 @@
     } else if (it.tipo === 'varias') {
       var fv = el('fieldset', { class: curtas(it.opcoes.map(function (o) { return o.t; })) ? 'em-linha' : '' }, [el('legend', { class: 'rot', text: 'Marque as opções que se aplicam' })]), ops = r.ops || [];
       it.opcoes.forEach(function (o, i) {
-        fv.appendChild(el('label', { class: 'opcao' }, [el('input', { type: 'checkbox', name: 'v-' + it.n, 'data-n': it.n, 'data-p': 'ops', value: String(i), checked: ops.indexOf(i) >= 0 }), el('span', {}, [comLinks(o.t)])]));
+        fv.appendChild(el('label', { class: 'opcao' }, [el('input', { type: 'checkbox', name: 'v-' + it.n, 'data-n': it.n, 'data-p': 'ops', value: String(i), checked: ops.indexOf(i) >= 0 }), el('span', {}, [(o.n ? o.n + ' — ' : ''), comLinks(o.t)])]));
+        // Opção marcada abre a sua justificativa e o seu documento (hipóteses da cessão, 03/12/2026).
+        if (o.campos) {
+          var cvv = ((r.c || {})[i]) || {}, cpv = el('div', { class: 'compl', 'data-compl': it.n + ':' + i, hidden: ops.indexOf(i) < 0 }), lcv = el('div', { class: 'linha-campos' });
+          o.campos.forEach(function (c) { lcv.appendChild(campoEl(it.n, 'c:' + i + ':' + c.k, c, cvv[c.k])); });
+          cpv.appendChild(lcv); fv.appendChild(cpv);
+        }
       });
       d.appendChild(fv);
     } else if (it.tipo === 'lista_sn') {
@@ -673,6 +715,7 @@
     var btF = el('button', { type: 'button', class: 'bt-texto' }, ['Fechar todas']);
     btA.addEventListener('click', function () { todas(true); });
     btF.addEventListener('click', function () { todas(false); });
+    if (duvidasDe('geral').length) alvo.appendChild(duvidaEl(duvidasDe('geral')));
     alvo.appendChild(el('div', { class: 'barra-secoes' }, [btA, btF]));
     F.secoes.forEach(function (s) {
       var sec = el('details', { class: 'secao', id: 'secao-' + s.n, open: abertas.indexOf(s.n) >= 0 });
@@ -706,7 +749,10 @@
     if (t.type === 'checkbox') {
       var grupo = [].slice.call(document.querySelectorAll('input[type=checkbox][name="' + t.name + '"]')).filter(function (x) { return x.checked; });
       var vals = p === 'ops' ? grupo.map(function (x) { return parseInt(x.value, 10); }) : grupo.map(function (x) { return x.value; });
-      if (p === 'ops') r.ops = vals;
+      if (p === 'ops') {
+        r.ops = vals;
+        document.querySelectorAll('[data-compl^="' + n + ':"]').forEach(function (c) { c.hidden = vals.indexOf(parseInt(c.getAttribute('data-compl').split(':')[1], 10)) < 0; });
+      }
       else if (par[0] === 'c') { r.c = r.c || {}; r.c[par[1]] = r.c[par[1]] || {}; r.c[par[1]][par[2]] = vals; }
       else if (par.length === 2) { r[par[0]] = r[par[0]] || {}; r[par[0]][par[1]] = vals; }
       salvar(); atualizar(); return;
@@ -790,7 +836,8 @@
   function itensVisiveis() { return itens().filter(visivel); }
   function respondido(it) {
     var r = E.r[it.n] || {};
-    if (it.tipo === 'fixo') return true;
+    if (it.tipo === 'fixo' || it.opcional) return true;
+    if (it.modalidade) return !!E.modalidade;
     if (it.tipo === 'texto' || it.tipo === 'longo') return cheio(r.t);
     if (it.tipo === 'uma') return typeof r.op === 'number';
     if (it.tipo === 'varias') return !!(r.ops && r.ops.length);
@@ -805,9 +852,10 @@
       var r = E.r[it.n] || {};
       if (it.fmt) out.push({ n: it.n, r: it.titulo, fmt: it.fmt, v: r.t });
       (it.campos || []).forEach(function (c) { if (c.fmt && !c.motor) out.push({ n: it.n, r: c.r, fmt: c.fmt, v: (r.k || {})[c.k], certidao: c.certidao }); });
-      if (typeof r.op === 'number' && it.opcoes) (it.opcoes[r.op].campos || []).forEach(function (c) {
-        if (c.fmt) out.push({ n: it.n, r: c.r, fmt: c.fmt, v: ((r.c || {})[r.op] || {})[c.k], certidao: c.certidao });
-      });
+      var marcadas = typeof r.op === 'number' ? [r.op] : (it.tipo === 'varias' ? (r.ops || []) : []);
+      if (it.opcoes) marcadas.forEach(function (oi) { (it.opcoes[oi].campos || []).forEach(function (c) {
+        if (c.fmt) out.push({ n: it.n, r: c.r, fmt: c.fmt, v: ((r.c || {})[oi] || {})[c.k], certidao: c.certidao });
+      }); });
     });
     return out;
   }
@@ -840,6 +888,7 @@
       }
       var escolhas = (it.campos || []).map(function (c) { return [c, (r.k || {})[c.k]]; });
       if (it.tipo === 'uma' && typeof r.op === 'number') (it.opcoes[r.op].campos || []).forEach(function (c) { escolhas.push([c, ((r.c || {})[r.op] || {})[c.k]]); });
+      if (it.tipo === 'varias') (r.ops || []).forEach(function (oi) { var ov = it.opcoes[oi]; if (ov.alerta) alertas.push(ov.alerta); (ov.campos || []).forEach(function (c) { escolhas.push([c, ((r.c || {})[oi] || {})[c.k]]); }); });
       escolhas.forEach(function (x) {
         if (x[0].alertas && x[0].alertas[x[1]]) alertas.push(x[0].alertas[x[1]]);
         // Opção que pressupõe uma manifestação prévia (ex.: "Dispensada a manifestação prévia da CDE").
@@ -881,7 +930,7 @@
   function situacaoSecoes(c) {
     F.secoes.forEach(function (s) {
       var alvo = $('sit-' + s.n); if (!alvo) return;
-      var lista = s.itens.filter(function (it) { return visivel(it) && it.tipo !== 'fixo'; });
+      var lista = s.itens.filter(function (it) { return visivel(it) && it.tipo !== 'fixo' && !it.opcional; });
       var falta = lista.filter(function (it) { return c.pend.indexOf(it.n) >= 0; }).length;
       var cien = s.itens.filter(function (it) { return c.ciencia.indexOf(it.n) >= 0; }).length;
       var partes = [];
@@ -889,6 +938,8 @@
       else if (!falta) partes.push('✓ Todos os itens respondidos');
       else partes.push((lista.length - falta) + ' de ' + lista.length + (lista.length === 1 ? ' respondido' : ' respondidos'));
       if (cien) partes.push(cien + (cien === 1 ? ' lembrete sem ciência' : ' lembretes sem ciência'));
+      var duv = s.itens.reduce(function (a, it) { return a + duvidasDe(it.n).length; }, 0);
+      if (duv) partes.push(duv + (duv === 1 ? ' dúvida para a CGDIN' : ' dúvidas para a CGDIN'));
       alvo.textContent = partes.join(' · ');
       alvo.classList.toggle('completa', !!lista.length && !falta && !cien);
     });
@@ -958,6 +1009,7 @@
   }
   function respostaHTML(it) {
     var r = E.r[it.n] || {}, h = [];
+    if (it.modalidade) h.push('<strong>Modalidade:</strong> ' + esc(modalidadeRotulo() || '—'));
     if (it.tipo === 'fixo') it.texto.forEach(function (t) { h.push(comLinksHTML(t)); });
     else if (it.tipo === 'texto' || it.tipo === 'longo') { if (cheio(r.t)) h.push(esc(r.t).replace(/\n/g, '<br>')); }
     else if (it.tipo === 'campos') {
@@ -973,7 +1025,11 @@
         (o.campos || []).forEach(function (c) { var s = valorCampo(c, cv[c.k]); if (s) h.push(s); });
       }
     } else if (it.tipo === 'varias') {
-      (r.ops || []).slice().sort(function (a, b) { return a - b; }).forEach(function (i) { h.push('( x ) ' + comLinksHTML(it.opcoes[i].t)); });
+      (r.ops || []).slice().sort(function (a, b) { return a - b; }).forEach(function (i) {
+        var ov = it.opcoes[i], cv2 = (r.c || {})[i] || {};
+        h.push('( x ) ' + esc(ov.n ? ov.n + ' — ' : '') + comLinksHTML(ov.t));
+        (ov.campos || []).forEach(function (c) { var s2 = valorCampo(c, cv2[c.k]); if (s2) h.push(s2); });
+      });
     } else if (it.tipo === 'lista_sn') {
       it.perguntas.forEach(function (q, i) {
         var v = (r.sn || {})[i];
@@ -1004,26 +1060,43 @@
     F.secoes.forEach(function (s) {
       h += Pd('secao', esc(s.n + '. ' + s.titulo));
       if (s.intro) h += blocosHTML(s.intro);
-      if (s.itens.length === 1 && s.itens[0].conclusao) { h += conclusaoHTML(s.itens[0]); return; }
-      h += TAB + '<tr>' + TD(Pd('celc', '<strong>Item</strong>'), '30%', 1) + TD(Pd('celc', '<strong>Resposta</strong>'), '42%', 1) + TD(Pd('celc', '<strong>Observações e ressalvas</strong>'), '28%', 1) + '</tr>';
-      s.itens.forEach(function (it) {
-        if (!visivel(it)) return;
+      /* A conclusão pode vir no meio de outros itens (cessão: diligências e providências depois da
+       * proposta; recurso: itens antes da recomendação). Os itens vão em tabela, na ordem; a proposta,
+       * em texto; o fecho e "À consideração superior", no fim. */
+      var conc = s.itens.filter(function (x) { return x.conclusao; })[0], antes = [], depois = [];
+      // Item só da autoridade (opcional) vazio não vai para o documento do analista.
+      function vazioOpcional(it) {
+        if (!it.opcional) return false;
         var r = E.r[it.n] || {};
-        h += '<tr>' + TD(Pd('cel', '<strong>' + esc(it.n) + '</strong> ' + esc(it.titulo))) + TD(respostaHTML(it)) + TD(Pd('cel', esc(r.obs || '').replace(/\n/g, '<br>'))) + '</tr>';
-      });
-      h += '</tbody></table>';
+        var algum = Object.keys(r.k || {}).some(function (k) { var v = r.k[k]; return Array.isArray(v) ? v.length : cheio(v); });
+        return !algum && typeof r.op !== 'number' && !cheio(r.obs) && !cheio(r.sei);
+      }
+      s.itens.forEach(function (it) { if (!it.conclusao && visivel(it) && !vazioOpcional(it)) (conc && s.itens.indexOf(it) > s.itens.indexOf(conc) ? depois : antes).push(it); });
+      function tabela(lista) {
+        if (!lista.length) return '';
+        var t = TAB + '<tr>' + TD(Pd('celc', '<strong>Item</strong>'), '30%', 1) + TD(Pd('celc', '<strong>Resposta</strong>'), '42%', 1) + TD(Pd('celc', '<strong>Observações e ressalvas</strong>'), '28%', 1) + '</tr>';
+        lista.forEach(function (it) {
+          var r = E.r[it.n] || {};
+          t += '<tr>' + TD(Pd('cel', '<strong>' + esc(it.n) + '</strong> ' + esc(it.titulo))) + TD(respostaHTML(it)) + TD(Pd('cel', esc(r.obs || '').replace(/\n/g, '<br>'))) + '</tr>';
+        });
+        return t + '</tbody></table>';
+      }
+      h += tabela(antes);
+      if (conc) h += conclusaoHTML(conc, tabela(depois));
     });
     return h;
   }
-  function conclusaoHTML(it) {
+  function conclusaoHTML(it, meio) {
     var r = E.r[it.n] || {}, h = '';
-    if (typeof r.op !== 'number') return Pd('texto', '[conclusão não marcada]');
+    if (it.abertura) h += Pd('texto', comLinksHTML(it.abertura));
+    if (typeof r.op !== 'number') return h + Pd('texto', '[conclusão não marcada]') + (meio || '');
     var o = it.opcoes[r.op], cv = (r.c || {})[r.op] || {};
     h += Pd('texto', '<strong>' + esc(o.n) + '</strong> ( x ) ' + comLinksHTML(o.t));
     (o.campos || []).forEach(function (c) { var s = valorCampo(c, cv[c.k]); if (s) h += Pd('texto', s); });
     var enc = o.fecho === 'favoravel' ? encaminhamento(r.enc) : null;
     if (enc) h += Pd('texto', 'Encaminhamento: ( x ) ' + comLinksHTML(enc.t));
     if (cheio(r.obs)) h += Pd('texto', '<strong>Observações e ressalvas:</strong> ' + esc(r.obs).replace(/\n/g, '<br>'));
+    h += meio || '';
     var fecho = o.fecho_texto || (enc && enc.fecho) || (F.fecho || {})[o.fecho] || '';
     if (it.antes_fecho) h += blocosHTML(it.antes_fecho);
     if (cheio(E.txt.valor)) fecho = fecho.replace('R$ _____', 'R$ ' + E.txt.valor);
@@ -1052,7 +1125,10 @@
     if (!F) return;
     if (temGovernanca()) calcularEnquadramento();
     liberarAnalise();
-    itens().forEach(function (it) { if (it.se) { var d = $('item-' + it.n); if (d) d.hidden = !visivel(it); } });
+    itens().forEach(function (it) {
+      if (it.se) { var d = $('item-' + it.n); if (d) d.hidden = !visivel(it); }
+      if (it.modalidade) { var pm = $('modalidade-' + it.n); if (pm) pm.textContent = E.modalidade ? 'Modalidade escolhida no enquadramento: ' + modalidadeRotulo() + '.' : 'Escolha a modalidade no enquadramento, no alto da página.'; }
+    });
     atualizarLembretes();
     var c = conferir();
     mostrarConferencia(c);

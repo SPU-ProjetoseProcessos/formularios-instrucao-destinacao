@@ -640,5 +640,32 @@ window.FORMULARIOS['entrega-aquicultura'] = {
   }
  ],
  "encaminhamento": [],
- "fecho": {}
+ "fecho": {},
+ "duvidas": {
+  "geral": [
+   "A Portaria SPU/MGI nº 11.423/2025, citada na legislação e no 6.2, foi revogada pela Portaria SPU/MGI nº 8.810/2026. Podemos trocar a citação pela 8.810/2026?",
+   "A sigla correta é SNA/MPA (Ministério da Pesca e Aquicultura) em todo o formulário, inclusive no 2.4 e no 4.1, onde está “SNA/MAPA”?",
+   "Podemos corrigir os erros de digitação: “aquicultura. com procedimentos” (abertura), “no planilha” (3.3.1), “que deve ser pautados” (valor) e “para o ocupação” (3.8)?",
+   "“Assistente de Destinação de Imóveis - ADIM” e “Glossário SPU - versão PC”, na legislação de regência, abrem aplicativos Power Apps que pedem login. Devem continuar na lista?"
+  ],
+  "2.4": [
+   "No lembrete, falta “representante” em “documento de qualificação do(a) [representante] é condição”?"
+  ],
+  "3.3.1": [
+   "A Observação 1 termina em “spu.deu@mpa.gov.br ou”. Falta uma segunda forma de contato?",
+   "O link chamado só “LINK” baixa uma planilha da ANA. Pode se chamar “planilha de outorgas emitidas ao MPA (ANA)”?"
+  ],
+  "3.6": [
+   "O PDF tem dois itens 3.8 e nenhum 3.6. A numeração usada aqui (valor 3.6, situação ocupacional 3.7, problemas 3.8, PAI 3.9) pode ir para o formulário?"
+  ],
+  "5.1": [
+   "A primeira opção, sem rótulo no PDF (“Especifique:”), pode se chamar “Há informações a destacar”, como aqui?"
+  ],
+  "6.2": [
+   "O formulário diz que a CDE se manifesta a partir de R$ 100 milhões. Pela Portaria SPU/MGI nº 8.810/2026, art. 2º, II, na entrega o limite é R$ 10 milhões. O 6.2 e as opções da conclusão (7.3 e 7.4) devem passar a R$ 10 milhões?"
+  ],
+  "enquadramento": [
+   "Pergunta aberta: vocês indicaram que o texto a rever é o do resultado do enquadramento (“Manifestação prévia: CDE”, “GE-DESUP” ou “Sem manifestação prévia”). Qual texto propõem?"
+  ]
+ }
 };
